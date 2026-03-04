@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard - Weather Forecast App</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .admin-link {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .admin-link a {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 4px;
+            text-decoration: none;
+        }
+        
+        .admin-link a:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <a href="index.html" class="navbar-brand">WeatherApp</a>
+            <ul class="navbar-nav">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="admin-login.html">Admin Login</a></li>
+                <li><a href="#" id="logoutLink">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <main>
+        <section class="weather-search">
+            <h2>Check Weather</h2>
+            <form id="weatherForm">
+                <div class="form-group">
+                    <label for="city">City:</label>
+                    <input type="text" id="city" name="city" placeholder="Enter city name" required>
+                </div>
+                <button type="submit" class="btn">Get Weather</button>
+            </form>
+            
+            <div class="admin-link" id="adminLink">
+                <a href="admin-dashboard.html">Go to Admin Dashboard</a>
+            </div>
+        </section>
+        
+        <section class="weather-display">
+            <div id="currentWeather">
+                <p>Enter a city name to get weather information.</p>
+            </div>
+            
+            <div id="forecastChart">
+                <h3>5-Day Weather Forecast</h3>
+                <canvas id="weatherChart" width="400" height="200"></canvas>
+            </div>
+            
+            <div id="forecastCards" class="forecast-cards">
+                <h3>5-Day Forecast Details</h3>
+                <div id="forecastCardsContainer" class="cards-container">
+                    <!-- Forecast cards will be dynamically inserted here -->
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer>
+        <p>&copy; 2025 Weather Forecast App. All rights reserved.</p>
+    </footer>
+    
+    <script>
+        // Check if user is logged in and handle logout
+        document.addEventListener('DOMContentLoaded', function() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            if (!isLoggedIn) {
+                alert('Please log in to access the weather dashboard.');
+                window.location.href = 'login.html';
+            }
+            
+            // Check if user is admin and show admin link
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (user.role === 'ADMIN') {
+                document.getElementById('adminLink').style.display = 'block';
+            }
+            
+            // Handle logout
+            const logoutLink = document.getElementById('logoutLink');
+            if (logoutLink) {
+                logoutLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Get user ID from localStorage
+                    const user = JSON.parse(localStorage.getItem('user') || '{}');
+                    
+                    // Record logout activity
+                    if (user.id) {
+                        fetch('/api/auth/logout', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ userId: user.id })
+                        })
+                        .then(response => {
+                            // Check if response is JSON
+                            const contentType = response.headers.get('content-type');
+                            if (!contentType || !contentType.includes('application/json')) {
+                                throw new Error('Received HTML instead of JSON. The backend server may not be running.');
+                            }
+                            return response.json();
+                        })
+                        .then(data => {
+                            if (data.success) {
+                                console.log('Logout recorded successfully');
+                            } else {
+                                console.error('Failed to record logout:', data.message);
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error recording logout:', error);
+                            alert('Error recording logout: ' + error.message + '. Please make sure the backend server is running.');
+                        });
+                    }
+                    
+                    // Clear localStorage and redirect
+                    localStorage.removeItem('isLoggedIn');
+                    localStorage.removeItem('user');
+                    alert('You have been logged out.');
+                    window.location.href = 'index.html';
+                });
+            }
+        });
+    </script>
+    
+    <script src="js/app.js"></script>
+    <script src="js/weather.js"></script>
+    <script src="js/forecast.js"></script>
+</body>
+</html>

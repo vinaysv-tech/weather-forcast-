@@ -1,0 +1,14 @@
+com\weatherapp\config\SecurityConfig.class
+com\weatherapp\config\DatabaseConfig.class
+com\weatherapp\repository\UserRepository.class
+com\weatherapp\config\WebConfig.class
+com\weatherapp\service\UserService.class
+com\weatherapp\WeatherApplication$1.class
+com\weatherapp\controller\AdminController.class
+com\weatherapp\model\User.class
+com\weatherapp\model\UserActivity.class
+com\weatherapp\controller\WeatherController.class
+com\weatherapp\config\DataInitializer.class
+com\weatherapp\controller\UserController.class
+com\weatherapp\WeatherApplication.class
+com\weatherapp\repository\UserActivityRepository.class
